@@ -1,33 +1,94 @@
-# Husky (A200) headless sim: ROS 2 Humble + Gazebo Fortress + Nav2 MPPI
-Runs Husky A200 with headless Gazebo Fortress(due to low resources) and implements Nav2 Model Predictive Path Controller (MPPI) a variant of MPC on the gazebo world office.sdf. Due to  low computation processes and problems with gpu rendering, map has been created with map.pgm, map.yaml and no 2d lidar on robot.yaml
+# Husky A200 – Nav2 MPPI Navigation
 
-## 1. Launch the simulation (headless, no Gazebo GUI)
-ros2 launch headless_huskey/headless_sim.launch.py 
+Implementation of Nav2's Model Predictive Path Integral (MPPI) controller on a Clearpath Husky A200 in Gazebo Fortress using ROS 2 Humble.
+The simulation runs headlessly to reduce computational overhead, with RViz2 used for navigation and trajectory visualization.
 
-## 2. Check the controllers are active
+## Environment
+
+- **OS:** Ubuntu 22.04
+- **ROS:** ROS 2 Humble
+- **Simulator:** Gazebo Fortress
+- **Robot:** Clearpath Husky A200
+- **Controller:** Nav2 MPPI
+- **Visualization:** RViz2
+
+## Demo
+
+![Husky MPPI Navigation](media/mppi_trajectories.png)
+
+## Setup & Execution
+
+### 1. Launch simulation
+
 ```bash
-source /opt/ros/humble/setup.bash
-ros2 control list_controllers -c /a200_0000/controller_manager
+ros2 launch headless_huskey headless_sim.launch.py
 ```
 
-Expected: `joint_state_broadcaster` and `platform_velocity_controller`, both `active`.
-
-## 3. Teleop with the keyboard
+### 2. Verify controllers
 
 ```bash
-source /opt/ros/humble/setup.bash
-ros2 run teleop_twist_keyboard teleop_twist_keyboard --ros-args -r cmd_vel:=/a200_0000/cmd_vel
+ros2 control list_controllers \
+  -c /a200_0000/controller_manager
 ```
 
-Install if missing: `sudo apt install ros-humble-teleop-twist-keyboard`
+Ensure `joint_state_broadcaster` and `platform_velocity_controller` are active.
 
- ## 4. Publish transform from map to odom to get odom to base link
- ros2 run tf2_ros static_transform_publisher --frame-id map --child-frame-id odom --ros-args -p use_sim_time:=true -r /tf_static:=tf_static -r /tf:=tf -r __ns:=/a200_0000
+### 3. Publish map-to-odom transform
 
-## 5. Run map server and keep it active on lifecycle manager
-ros2 run nav2_map_server map_server --ros-args -p yaml_filename:=$HOME/clearpath/map.yaml -p use_sim_time:=true -r __ns:=/a200_0000
-ros2 run nav2_lifecycle_manager lifecycle_manager --ros-args -p autostart:=true -p node_names:="['map_server']" -p use_sim_time:=true -r __ns:=/a200_0000 -r __node:=lifecycle_manager_map
+```bash
+ros2 run tf2_ros static_transform_publisher \
+  --frame-id map \
+  --child-frame-id odom \
+  --ros-args \
+  -r __ns:=/a200_0000 \
+  -r /tf:=tf \
+  -r /tf_static:=tf_static
+```
 
-## 6. Visualise on Rviz2
-ros2 launch nav2_bringup rviz_launch.py namespace:=a200_0000 use_namespace:=True
+### 4. Start map server
 
+```bash
+ros2 run nav2_map_server map_server \
+  --ros-args \
+  -p yaml_filename:=/path/to/map.yaml \
+  -p use_sim_time:=true \
+  -r __ns:=/a200_0000
+```
+
+Activate the map server:
+
+```bash
+ros2 run nav2_lifecycle_manager lifecycle_manager \
+  --ros-args \
+  -p autostart:=true \
+  -p node_names:="['map_server']" \
+  -p use_sim_time:=true \
+  -r __ns:=/a200_0000 \
+  -r __node:=lifecycle_manager_map
+```
+
+### 5. Launch RViz2
+
+```bash
+ros2 launch nav2_bringup rviz_launch.py \
+  namespace:=a200_0000 \
+  use_namespace:=True
+```
+
+## Project Structure
+
+```text
+launch/     - Simulation and navigation launch files
+config/     - Robot and Nav2 configurations
+worlds/     - Gazebo environments
+maps/       - Occupancy grid maps
+rviz/       - RViz configurations
+media/      - Screenshots and demonstrations
+```
+
+## Notes
+
+- Gazebo runs without its graphical interface to reduce resource consumption.
+- Navigation uses a pre-generated occupancy grid map.
+- No 2D LiDAR or SLAM is currently used.
+- The static `map → odom` transform assumes aligned map and odometry frames.
