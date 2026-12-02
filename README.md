@@ -76,6 +76,11 @@ rviz/       - RViz configurations
 media/      - Screenshots and demonstrations
 ```
 
+ros2 launch nav2_bringup rviz_launch.py   namespace:=a200_0000   use_namespace:=True   rviz_config:=/home/opola/nav2_mppi_visualiser.rviz 
+
+ros2 launch $HOME/clearpath/nav2_mppi.launch.py params_file:=$HOME/clearpath/nav2.yaml
+
+
 ## Notes
 
 - Gazebo runs without its graphical interface to reduce resource consumption.
