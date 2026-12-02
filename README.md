@@ -48,23 +48,13 @@ ros2 run tf2_ros static_transform_publisher \
 ### 4. Start map server
 
 ```bash
-ros2 run nav2_map_server map_server \
-  --ros-args \
-  -p yaml_filename:=/path/to/map.yaml \
-  -p use_sim_time:=true \
-  -r __ns:=/a200_0000
+ros2 run nav2_map_server map_server --ros-args -p yaml_filename:=$HOME/clearpath/map.yaml -p use_sim_time:=true -r __ns:=/a200_0000
 ```
 
 Activate the map server:
 
 ```bash
-ros2 run nav2_lifecycle_manager lifecycle_manager \
-  --ros-args \
-  -p autostart:=true \
-  -p node_names:="['map_server']" \
-  -p use_sim_time:=true \
-  -r __ns:=/a200_0000 \
-  -r __node:=lifecycle_manager_map
+ ros2 run nav2_lifecycle_manager lifecycle_manager --ros-args -p autostart:=true -p node_names:="['map_server']" -p use_sim_time:=true -r __ns:=/a200_0000 -r __node:=lifecycle_manager_map
 ```
 
 ### 5. Launch RViz2
