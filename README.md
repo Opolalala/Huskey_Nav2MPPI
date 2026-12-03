@@ -2,6 +2,7 @@
 
 Implementation of Nav2's Model Predictive Path Integral (MPPI) controller on a Clearpath Husky A200 in Gazebo Fortress using ROS 2 Humble.
 The simulation runs headlessly to reduce computational overhead, with RViz2 used for navigation and trajectory visualization.
+<img width="666" height="586" alt="Screenshot from 2026-12-03 12-27-35" src="https://github.com/user-attachments/assets/19cf6a6e-4e7f-4ea2-9ed9-0b9af01edef0" />
 
 ## Environment
 
